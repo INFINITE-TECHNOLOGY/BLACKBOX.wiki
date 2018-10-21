@@ -1,0 +1,88 @@
+= Infinite Logging ∞ BlackBox
+Anton Pryamostanov <https://github.com/apryamostanov[@apryamostanov]>
+:description: This Blueprint defines the solution to automatically generate Groovy syntactic-level logging code and inject it into User code during the compilation resulting in a possibility to produce and review application runtime data in a form of XML files with XSD based on simplified Groovy AST class model - by the means of implementing and using a Groovy Annotation.
+:keywords: Groovy, AST, annotation, transformation, logging, code injection, syntactic logging
+:page-description: {description}
+:page-keywords: {keywords}
+:page-layout: docs
+ifndef::env-site[]
+:toc: left
+:icons: font
+:idprefix:
+:idseparator: -
+:sectanchors:
+:source-highlighter: highlightjs
+endif::[]
+:experimental:
+:mdash: &#8212;
+:language: asciidoc
+:source-language: {language}
+:table-caption!:
+:example-caption!:
+:figure-caption!:
+:imagesdir: ../images
+:includedir: _includes
+// Refs
+:asciidoc-dl-ref: http://sourceforge.net/projects/asciidoc/files/latest/download
+:asciidoc-editor-ref: http://asciidoc.org/#_editor_support
+:asciidoc-faq-ref: http://asciidoc.org/faq.html
+:asciidoc-guide-ref: http://asciidoc.org/userguide.html
+:asciidoc-install-ref: http://asciidoc.org/INSTALL.html
+:asciidoc-list-ref: http://groups.google.com/group/asciidoc
+:asciidoctor-ref: https://asciidoctor.org/
+:asciidoctor-gem-ref: https://rubygems.org/gems/asciidoctor
+:uri-install: https://asciidoctor.org/docs/install-toolchain/
+:fopub-doc-ref: https://github.com/asciidoctor/asciidoctor-fopub/blob/master/README.adoc
+:user-ref: https://asciidoctor.org/docs/user-manual
+:docs-ref: https://asciidoctor.org/docs
+:uri-editing: https://asciidoctor.org/docs/editing-asciidoc-with-live-preview/
+:gist-ref: https://gist.github.com
+:publican-ref: https://fedorahosted.org/publican
+:uri-quick: https://asciidoctor.org/docs/asciidoc-syntax-quick-reference/
+:uri-what-asciidoc: https://asciidoctor.org/docs/what-is-asciidoc-why-use-it
+
+////
+Raw material about block masquerading:
+
+Adding [listing] above the block will fix this.
+A [listing] over a delimited block with four dots is indistinguishable from a delimited block with four hyphens.
+I refer to this as block masquerading, since many of the blocks can masquerade as other blocks using a style to "force" the block type.
+The most common form of this is the open block, which is two hyphens.
+An open block can accept any "style" (i.e., block type) and become that block.
+To give you an example, here's an open block acting as a quote block:
+
+```
+[quote]
+--
+A famous quote.
+--
+```
+
+Likewise, a literal block acting as a listing block:
+
+```
+[listing]
+....
+puts "Hello, World!"
+....
+````
+
+Note that "listing" and "source" are effectively the same, except that source triggers the source filter whereas listing does not.
+////
+
+////
+TODO:
+
+- show sample output
+- literal paragraphs
+- footnotes (in section on admonitions)
+- clarification about doctypes and level-0 sections (perhaps in an admonition block)
+- fill out the "Why AsciiDoc works" section
+- move "Who's using AsciiDoc?" to one of the opening sections, mention some examples
+- include bit about importance of documentation, profound impact on project, greatest project/initiative in the world, but if nobody knows about it...
+
+- consult https://gist.github.com/mojavelinux/4761050 for ideas to integrate
+- brief bit comparing AsciiDoc to Markdown
+- mention the required quoting of block attributes when using AsciiDoc
+////
+Test
