@@ -23,6 +23,7 @@ endif::[]
 :imagesdir: ../images
 :includedir: _includes
 :toc: left
+:source-highlighter: Coderay coderay
 // Refs
 :blackbox-blueprint: https://github.com/INFINITE-TECHNOLOGY/BLACKBOX/wiki/Blueprint
 :blackbox-code: https://github.com/INFINITE-TECHNOLOGY/BLACKBOX
@@ -140,22 +141,21 @@ As the result Method/Constructor code is modified having the additional logging 
 *Before:*
 [source,groovy]
 ----
-@BlackBox(BlackBoxLevel.METHOD_ERROR)
-String foo() {
-    return 'bar'
+@BlackBox(blackBoxLevel = BlackBoxLevel.METHOD_ERROR)
+String foo(String bar) {
+    return bar
 }
 ----
 
 *After:*
 [source,groovy,linenums]
 ----
-String foo() {
+String foo(String bar) {
     try {
-        return 'bar'
-    }
-    catch (java.lang.Throwable automaticThrowable) {
+        return bar
+    } catch (java.lang.Throwable automaticThrowable) {
         io.infinite.blackbox.BlackBoxEngine automaticBlackBox = io.infinite.blackbox.BlackBoxEngine.getInstance()
-        automaticBlackBox.methodExecutionOpen('SandBox', 'io.infinite.blackbox', 'foo', 5, 6, 29, 32, [:])
+        automaticBlackBox.methodExecutionOpen('SandBox', 'io.infinite.blackbox', 'foo', 5, 6, 29, 32, ['bar': bar])
         automaticBlackBox.exception(automaticThrowable)
         automaticBlackBox.executionClose()
         throw automaticThrowable
@@ -163,18 +163,226 @@ String foo() {
 }
 ----
 
+Method code is enclosed into Try/Catch statement and in case exception happens during execution of method code - it is logged *along with the method parameters which caused the exception.* +
+
+IMPORTANT: *This is one of the key functionalities of BlackBox* - in this scenario there is practically no performance impact on normal application execution - however if unhandled exception occurs - *we are now automatically aware of the Method Arguments which caused the exception.*
+
 ====== Method
+*Before:*
+[source,groovy]
+----
+@BlackBox(blackBoxLevel = BlackBoxLevel.METHOD)
+String foo(String bar) {
+    return bar
+}
+----
+
+*After:*
+[source,groovy,linenums]
+----
+String foo(String bar) {
+    io.infinite.blackbox.BlackBoxEngine automaticBlackBox = io.infinite.blackbox.BlackBoxEngine.getInstance()
+    automaticBlackBox.methodExecutionOpen('SandBox', 'io.infinite.blackbox', 'foo', 5, 6, 29, 32, ['bar': bar ])
+    try {
+        automaticBlackBox.executeMethod({
+            return bar
+        })
+    }
+    catch (java.lang.Throwable automaticThrowable) {
+        automaticBlackBox.exception(automaticThrowable)
+        throw automaticThrowable
+    }
+    finally {
+        automaticBlackBox.executionClose()
+    }
+}
+----
+
+<1> Method code is *enclosed with Closure* and Try/Catch statement.
+<2> Method code execution is preceeded with *logging of method arguments*.
+<3> Method code closure is passed to "executeMethod" which *logs method result*.
+<3> Any exception are logged
+<4> Finally method execution completion is logged (regardless of whether it is due to unhandled exception or Return statement).
+
+NOTE: Method arguments, result and exceptions are logged. Method code is not modified.
+
 ====== Statement
+*Before:*
+[source,groovy]
+----
+@BlackBox(blackBoxLevel = BlackBoxLevel.STATEMENT)
+String foo(String bar) {
+    return bar
+}
+----
+
+*After:*
+[source,groovy,linenums]
+----
+String foo(String bar) {
+    io.infinite.blackbox.BlackBoxTransformation - io.infinite.blackbox.BlackBoxEngine automaticBlackBox = io.infinite.blackbox.BlackBoxEngine.getInstance()
+    automaticBlackBox.methodExecutionOpen('SandBox', 'io.infinite.blackbox', 'foo', 5, 6, 29, 32, ['bar': bar ])
+    try {
+        automaticBlackBox.executeMethod({
+            automaticBlackBox.preprocessControlStatement('ReturnStatement', '\nreturn bar \n', 9, 19, 31, 31, 'BlockStatement:statements')
+            return bar
+        })
+    }
+    catch (java.lang.Throwable automaticThrowable) {
+        automaticBlackBox.exception(automaticThrowable)
+        throw automaticThrowable
+    }
+    finally {
+        automaticBlackBox.executionClose()
+    }
+}
+----
+
+* BlackBox level "STATEMENT" performs same steps as "METHOD", however *it also transforms the method code.* +
+* The *statements* within the method are transformed according to BlackBox transformation rules, adding logging to method execution while preserving the original functional flow of the method code. +
+* For example in the above method the BlackBox transformation encloses "Return" statement into a closure, which is executed with logging of the line numbers and other meta data of "Return" statement during runtime.
+
 ====== Expression
+*Before:*
+[source,groovy]
+----
+@BlackBox(blackBoxLevel = BlackBoxLevel.EXPRESSION)
+String foo(String bar) {
+    return bar
+}
+----
+
+*After:*
+[source,groovy,linenums]
+----
+String foo(String bar) {
+    io.infinite.blackbox.BlackBoxEngine automaticBlackBox = io.infinite.blackbox.BlackBoxEngine.getInstance()
+    automaticBlackBox.methodExecutionOpen('SandBox', 'io.infinite.blackbox', 'foo', 5, 6, 29, 32, ['bar': bar ])
+    try {
+        automaticBlackBox.executeMethod({
+            automaticBlackBox.preprocessControlStatement('ReturnStatement', '\nreturn bar \n', 9, 19, 31, 31, 'BlockStatement:statements')
+            return automaticBlackBox.expressionEvaluation('VariableExpression', 'bar ', 16, 19, 31, 31, {
+                return bar
+            }, 'ReturnStatement:expression')
+        })
+    }
+    catch (java.lang.Throwable automaticThrowable) {
+        automaticBlackBox.exception(automaticThrowable)
+        throw automaticThrowable
+    }
+    finally {
+        automaticBlackBox.executionClose()
+    }
+}
+----
+
+* BlackBox level "EXPRESSION" performs same steps as "STATEMENT", however *it also transforms the expressions.* +
+* The *expressions* within the method are transformed according to BlackBox transformation rules, adding logging to method execution while preserving the original functional flow of the method code. +
+* This helps to log the expression evaluation results and have an exhaustive runtime data for methods having BlackBox annotation.
+* For example in the above method the BlackBox transformation encloses "Return" statement *expression* into a closure, which is executed with logging of the line numbers and other meta data of expression during runtime - *as well as expression evaluation result*.
+
 ==== Runtime
+The injected/transformed code is taking it's effect during runtime (execution) of user program. +
+The runtime behavior can be controlled by 2 factors:
+
+* BlackBox System Property "blackbox.mode" which can accept the values from *BlackBoxMode* enumeration and define the Operation Mode (see below section):
+** BlackBoxMode.SEQUENTIAL - corresponds to Real-time sequential Operation mode of BlackBox
+** BlackBoxMode.EMERGENCY - corresponds to Emergency Operation mode of BlackBox
+
+Sample code snippet to set the property programmatically:
+----
+System.setProperty("blackbox.mode", BlackBoxMode.SEQUENTIAL.value())
+----
+
+* Slf4j->Logback configuration - BlackBox currently uses only Logback via Slf4j as logging engine. Therefore normal Logback configuration methodology will affect the logs produced by BlackBox.
+
+BlackBox currently uses Logback *debug* level for its output. +
+There are 2 classes producing the debug output:
+
+* io.infinite.blackbox.BlackBoxEngineSequential
+* io.infinite.blackbox.BlackBoxEngineEmergency
+For example to enable BlackBox output in Spring Boot *application.properties* define parameters:
+----
+logging.level.io.infinite.blackbox.BlackBoxEngineSequential=debug
+logging.level.io.infinite.blackbox.BlackBoxEngineEmergency=debug
+----
+
 ===== Operating modes
-====== Emergency
+BlackBox provides 2 operating modes for different usage scenarios.
+
 ====== Real-time sequential
+This mode is useful for *development/debugging* acting as a supplement/alternative approach to using a Debugger. +
+In this mode the logging code injected during compilation phase (as per BlackBox level values defined during writing the code) is executed and the results immediately sent to Logback for printing the logs. +
+For example *execution* of the below code:
+
+[source,groovy]
+----
+package io.infinite.blackbox
+
+class SandBox implements Runnable {
+
+    @BlackBox(blackBoxLevel = BlackBoxLevel.EXPRESSION)
+    String foo(String bar) {
+        return bar
+    }
+
+    @Override
+    void run() {
+        foo("z")
+    }
+}
+----
+
+Will *output* the following results:
+----
+15:59:49.150 [Compilation_SandBox.foo] DEBUG io.infinite.blackbox.BlackBoxEngineSequential - <rootAstNode startDateTime="2018-10-22T15:59:49.120+04:00" xmlns="https://i-t.io/logging/groovy/2_x_x/Main" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+15:59:49.151 [Compilation_SandBox.foo] DEBUG io.infinite.blackbox.BlackBoxEngineSequential -     <astNodeList>
+15:59:49.182 [Compilation_SandBox.foo] DEBUG io.infinite.blackbox.BlackBoxEngineSequential -         <astNode xsi:type="MethodNode" methodName="foo" className="io.infinite.blackbox.SandBox" startDateTime="2018-10-22T15:59:49.156+04:00" lineNumber="29" columnNumber="5" lastLineNumber="32" lastColumnNumber="6">
+15:59:49.182 [Compilation_SandBox.foo] DEBUG io.infinite.blackbox.BlackBoxEngineSequential -             <argumentList>
+15:59:49.182 [Compilation_SandBox.foo] DEBUG io.infinite.blackbox.BlackBoxEngineSequential -                 <argument argumentClassName="java.lang.String" argumentName="bar">
+15:59:49.211 [Compilation_SandBox.foo] DEBUG io.infinite.blackbox.BlackBoxEngineSequential -                     <argumentValue>z</argumentValue>
+15:59:49.213 [Compilation_SandBox.foo] DEBUG io.infinite.blackbox.BlackBoxEngineSequential -                 </argument>
+15:59:49.213 [Compilation_SandBox.foo] DEBUG io.infinite.blackbox.BlackBoxEngineSequential -             </argumentList>
+15:59:49.213 [Compilation_SandBox.foo] DEBUG io.infinite.blackbox.BlackBoxEngineSequential -             <astNodeList>
+15:59:49.219 [Compilation_SandBox.foo] DEBUG io.infinite.blackbox.BlackBoxEngineSequential -                 <astNode xsi:type="Statement" statementClassName="ReturnStatement" startDateTime="2018-10-22T15:59:49.217+04:00" sourceNodeName="BlockStatement:statements" lineNumber="31" columnNumber="9" lastLineNumber="31" lastColumnNumber="19">
+15:59:49.220 [Compilation_SandBox.foo] DEBUG io.infinite.blackbox.BlackBoxEngineSequential -                     <restoredScriptCode>
+return bar
+</restoredScriptCode>
+15:59:49.220 [Compilation_SandBox.foo] DEBUG io.infinite.blackbox.BlackBoxEngineSequential -                     <astNodeList>
+15:59:49.224 [Compilation_SandBox.foo] DEBUG io.infinite.blackbox.BlackBoxEngineSequential -                     </astNodeList>
+15:59:49.224 [Compilation_SandBox.foo] DEBUG io.infinite.blackbox.BlackBoxEngineSequential -                 </astNode>
+15:59:49.227 [Compilation_SandBox.foo] DEBUG io.infinite.blackbox.BlackBoxEngineSequential -                 <astNode xsi:type="Expression" expressionClassName="VariableExpression" startDateTime="2018-10-22T15:59:49.226+04:00" sourceNodeName="ReturnStatement:expression" lineNumber="31" columnNumber="16" lastLineNumber="31" lastColumnNumber="19">
+15:59:49.228 [Compilation_SandBox.foo] DEBUG io.infinite.blackbox.BlackBoxEngineSequential -                     <restoredScriptCode>bar </restoredScriptCode>
+15:59:49.228 [Compilation_SandBox.foo] DEBUG io.infinite.blackbox.BlackBoxEngineSequential -                     <astNodeList>
+15:59:49.232 [Compilation_SandBox.foo] DEBUG io.infinite.blackbox.BlackBoxEngineSequential -                     </astNodeList>
+15:59:49.232 [Compilation_SandBox.foo] DEBUG io.infinite.blackbox.BlackBoxEngineSequential -                     <expressionValue className="java.lang.String">
+15:59:49.232 [Compilation_SandBox.foo] DEBUG io.infinite.blackbox.BlackBoxEngineSequential -                         <value>z</value>
+15:59:49.232 [Compilation_SandBox.foo] DEBUG io.infinite.blackbox.BlackBoxEngineSequential -                     </expressionValue>
+15:59:49.232 [Compilation_SandBox.foo] DEBUG io.infinite.blackbox.BlackBoxEngineSequential -                 </astNode>
+15:59:49.233 [Compilation_SandBox.foo] DEBUG io.infinite.blackbox.BlackBoxEngineSequential -             </astNodeList>
+15:59:49.233 [Compilation_SandBox.foo] DEBUG io.infinite.blackbox.BlackBoxEngineSequential -             <methodResult className="java.lang.String">
+15:59:49.233 [Compilation_SandBox.foo] DEBUG io.infinite.blackbox.BlackBoxEngineSequential -                 <value>z</value>
+15:59:49.233 [Compilation_SandBox.foo] DEBUG io.infinite.blackbox.BlackBoxEngineSequential -             </methodResult>
+15:59:49.234 [Compilation_SandBox.foo] DEBUG io.infinite.blackbox.BlackBoxEngineSequential -         </astNode>
+z
+15:59:49.255 [BlackBoxEngine Shutdown Hook 13] DEBUG io.infinite.blackbox.BlackBoxEngineSequential -     </astNodeList>
+15:59:49.256 [BlackBoxEngine Shutdown Hook 13] DEBUG io.infinite.blackbox.BlackBoxEngineSequential - </rootAstNode>
+
+Process finished with exit code 0
+----
+
+From the above output we can easily track what methods are being called with which parameters, their execution flow and effects as well as results. +
+*We know all what happens in the application up to each and every bit.*
+
+====== Emergency
+
 == Principles
 == Solution architecture
+=== Transformation rules
 == Risks
 === Performance
 === Security
+==== Automatic logging of sensitive data
 == Usage
 === In the code
 === During the runtime
