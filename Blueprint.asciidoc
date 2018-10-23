@@ -36,6 +36,15 @@ TODO:
 == Purpose
 {description}
 
+== In short
+*@BlackBox* annotation automatically injects a lot of logging code into user-defined Groovy methods/constructors without affecting the user program logic. +
+Granularity of injected code can be defined by the user (programmer) up to:
+
+* Method Error logging (exception and causing method arguments are logged)
+* Method invocation logging (method arguments and result are logged)
+* Statement-level logging
+* Expression-level logging
+
 == Introduction
 Logging is one of the most important parts of modern applications. +
 Its significance only increases in case of:
@@ -442,7 +451,9 @@ NOTE: Every exception causes such printing only once and during it's first encou
 NOTE: Only AST Nodes that are part of exception execution stack are printed. Unneeded successful branches of AST that did not cause this exception are discarded and not stored/printed.
 
 == Principles
-This section describes basic principles in the foundation of BlackBox solution. +
+This section describes basic principles in the foundation of BlackBox solution.
+
+IMPORTANT: Assurance of compliance to these principles must define the Test Strategy of the solution.
 
 === Thread safety
 NOTE: Java execution stack thread affinity is *immutable*. +
@@ -529,7 +540,7 @@ finally {
 NOTE: *visit* method is *NOT* called on method code and the AST traversing/transformation terminates  at this stage.
 
 ==== Statement transformations
-Statement transformations happen for BlackBox level "Statement" and above. +
+Statement transformations are applied when BlackBox level is set to "Statement" and above. +
 In addition to "Method" transformation, *visit* method is called on method code and all statements are transformed according to the below rules:
 
 *Return, Continue, Break, Throw statements:*
@@ -555,7 +566,7 @@ throw new java.lang.Exception('Bar can not be foobar')
 [source,groovy]
 ----
 automaticBlackBox.statementExecutionOpen(<Statement Class Name>, <Original Untransformed Statement Code String>, <statement start and end line and column numbers>, <source AST node variable name>)
-<recursively transformed statement - child statements and expressions (if needed) transformed>
+<recursively transformed initial statement - child statements and expressions (if needed) transformed>
 automaticBlackBox.executionClose()
 ----
 
@@ -570,9 +581,251 @@ if ( bar == 'foobar') {
 automaticBlackBox.executionClose()
 ----
 
+:outerinner:: "Outer" transformation means outside corresponding *visit* method of the expression. "Inner" means inside "visit" method.
 
-==== Expression transformations
-Expression transformations happen for BlackBox level "Expression". +
+NOTE: {outerinner}
+
+[cols="a,a,a,a"]
+|===
+|Statement Class|Statement self transformation (always *outer*)|Expression child nodes transformations (all children always visited) (always *inner*)|Comments
+
+|BlockStatement|Standard transformation|*
+*
+|
+
+|ForStatement|Standard transformation|*
+*
+|
+
+|WhileStatement|Standard transformation|*
+*
+|
+
+|DoWhileStatement|Standard transformation|*
+*
+|
+
+|IfStatement|Standard transformation|*
+*
+|
+
+|ExpressionStatement|Standard transformation|*
+*
+|
+
+|ReturnStatement|Control Statement transformation|*
+*
+|
+
+|AssertStatement|Standard transformation|*
+*
+|
+
+|TryCatchStatement|Standard transformation|*
+*
+|
+
+|EmptyStatement|No transformation|*
+*
+|
+
+|SwitchStatement|Standard transformation|*
+*
+|
+
+|CaseStatement|Standard transformation|*
+*
+|
+
+|BreakStatement|Control Statement transformation|*
+*
+|
+
+|ContinueStatement|Control Statement transformation|*
+*
+|
+
+|SynchronizedStatement|Standard transformation|*
+*
+|
+
+|ThrowStatement|Control Statement transformation|*
+*
+|
+
+|CatchStatement|Standard transformation|*
+*
+|
+
+|===
+
+==== Expression transformation
+
+Expression transformations are applied when BlackBox level is set to "Expression".
+
+Unless specified differently, any expression undergoes the below default transformation:
+
+*Standard expression transformation*
+
+[source,groovy]
+----
+automaticBlackBox.expressionEvaluation(<Expression Class Name>, <Original Untransformed Expression Code String>, <statement start and end line and column numbers>, {
+                <recursively transformed initial expression - child statements and expressions (if needed) transformed>
+}, <source AST node variable name>)
+----
+
+Example:
+[source,groovy]
+----
+automaticBlackBox.expressionEvaluation('VariableExpression', 'bar ', 16, 19, 31, 31, {
+                return bar
+}, 'ReturnStatement:expression')
+----
+
+
+NOTE: See also https://issues.apache.org/jira/browse/GROOVY-8834
+
+NOTE: Only expressions that actually evaluate to object are transformed.
+Contrary to definition of Expression, in Groovy not all expressions evaluate to object.
+*Example:*
+====
+Declaration expression does not evaluate to object
+====
+
+IMPORTANT: BlackBox transformation visits all AST Nodes. Thus whole AST is visited/transformed. The only exception is *DeclarationExpression.leftExpression*.
+
+Expression transformations follow the rules in the below table:
+
+NOTE: {outerinner}
+
+[cols="a,a,a,a,a"]
+|===
+|Expression Class|Expression self transformation (always *outer*)|Expression child nodes transformations (all children always visited)|Children Transformation type (inner/outer)|Comments
+
+|EmptyExpression|No transformation|No transformation|Outer|
+|MapEntryExpression|No transformation|* keyExpression
+* valueExpression|Outer|
+|ArgumentListExpression|No transformation|No transformation|Outer|
+|DeclarationExpression|*Not* wrapped into MethodCallExpression; transformed into ListOfExpressionsExpression having the below expressions:
+
+<1> Injected logging code (MethodCallExpression)
+<2> Self expression after child nodes transformations
+<3> Injected logging code (MethodCallExpression)
+|* leftExpression of declaration is never transformed
+
+IMPORTANT: Furthermore - leftExpression of DeclarationExpression is *not* visited.
+This is the only case when BlackBox AST traversing is terminated prematurely.
+
+* Right expression is transformed|Outer|
+* Usage of ListOfExpressionsExpression is a hack
+** it works in similar way to BlockStatement - however such usage is "undocumented feature" of Groovy AST
+
+TIP: *Q*: Why do we inject code only for DeclarationExpression (by adding expressions into ListOfExpressionsExpression) and replace other Expressions with MethodCall expression? +
+*A*: Declaration expression does not evaluate itself to object and can't be replaced with MethodCall expression. +
+
+NOTE: VariableScopeVisitor must be able to declare the variable after BlackBox transformation into the same branch of variable scopes. +
+Thus we have to *surround* DeclarationExpression with logging code (MethodCall expressions) and replace it with ListOfExpressionsExpression.
+
+|BinaryExpression|Standard transformation|* rightExpression
+* leftExpression (only when operation is *not* "Assignment" ("="))|Outer|
+
+|BitwiseNegationExpression|Standard transformation|* expression
+|Outer|
+
+|NotExpression|Standard transformation|* expression
+|Outer|
+
+|BooleanExpression|Standard transformation|* expression
+|Outer|
+
+|CastExpression|Standard transformation|* expression
+|Outer|
+
+|ConstructorCallExpression|Standard transformation|* arguments
+|Outer|
+
+|MethodPointerExpression|Standard transformation|* expression
+* methodName
+|Outer|
+
+|AttributeExpression|Standard transformation|* objectExpression
+* property
+|Outer|
+
+|PropertyExpression|Standard transformation|* objectExpression
+* property
+|Outer|
+
+|RangeExpression|Standard transformation|* from
+* to
+|Outer|
+
+|SpreadExpression|Standard transformation|* expression
+|Outer|
+
+|SpreadMapExpression|Standard transformation|* expression
+|Outer|
+
+|StaticMethodCallExpression|Standard transformation|* arguments
+|Outer|
+
+|ElvisOperatorExpression|Standard transformation|* trueExpression
+* falseExpression
+|Outer|
+
+|TernaryExpression|Standard transformation|* booleanExpression
+* trueExpression
+* falseExpression
+|Outer|
+
+|UnaryMinusExpression|Standard transformation|* expression
+|Outer|
+
+|UnaryPlusExpression|Standard transformation|* expression
+|Outer|
+
+|ConstantExpression
+|Standard transformation
+|No
+|N/A
+|
+
+
+|ClassExpression
+|Standard transformation
+|No
+|N/A
+|
+
+
+|VariableExpression
+|Standard transformation
+|No
+|N/A
+|
+
+|FieldExpression
+|Standard transformation
+|No
+|N/A
+|TODO: Needs to be tested and probably should replicate PropertyExpression
+
+
+|GStringExpression
+|Standard transformation
+|* Values
+|Inner
+|
+
+|ClosureListExpression
+|Standard transformation
+|* Expressions
+|Inner
+|TODO: Needs to be tested
+
+
+
+|===
 
 == Solution architecture
 
