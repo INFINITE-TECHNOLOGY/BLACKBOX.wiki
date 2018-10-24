@@ -1,1 +1,1 @@
-https://github.com/INFINITE-TECHNOLOGY/BLACKBOX/wiki/Blueprint
+Please refer to [Blueprint](https://github.com/INFINITE-TECHNOLOGY/BLACKBOX/wiki/Blueprint) for comprehensive documentation on the Solution.
