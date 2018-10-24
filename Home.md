@@ -1,1 +1,1 @@
-Welcome to the BLACKBOX wiki!
+https://github.com/INFINITE-TECHNOLOGY/BLACKBOX/wiki/Blueprint
