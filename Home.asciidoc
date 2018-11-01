@@ -128,11 +128,8 @@ There are many situations when it is easier to run a program - and then to read 
 ** Telemetry
 ** Journaling
 * *Why* spend time writing logging code
-** To save the time used to write logging code
+** No more time need to be spent!
 ====
-
-TIP: For example consider scenario of finding which specific "return" statement returned by placing logging or using debugger.
-
 
 === Terminology
 
