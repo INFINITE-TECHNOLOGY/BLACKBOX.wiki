@@ -547,8 +547,14 @@ NOTE: Java application servers interfere with normal java.lang.ThreadLocal class
 Runtime data can accumulate indefinitely therefore it is needed to ensure that the portion of Runtime data maintained by BlackBox (in RAM) corresponds only to current active branch of AST execution. +
 Completed AST branches are discarded from storage in BlackBoxEngine execution stack.
 
+=== Code consistency
+Code is being transformed by <<BlackBox Annotation>> during *SEMANTIC_ANALYSIS* Groovy compiler phase. +
+The resulting transformed code should be semantically and syntactically valid and it should successfully pass the subsequent compilation phases.
+
+In simple words - BlackBox transformation should not produce code which won't compile.
+
 === Code equivalency
-Since @BlackBox annotation is performing transformation of user code, as a base principle of transformation it needed to ensure that the transformed code is *equivalent* to the initial user code in terms of its actual functionality excluding the additional injected logging code. +
+Since <<BlackBox Annotation>> is performing transformation of user code, as a base principle of transformation it needed to ensure that the transformed code is *equivalent* to the initial user code in terms of its actual functionality excluding the additional injected logging code. +
 This principle should guarantee that @BlackBox annotation can be safely added to any existing or new Groovy methods and constructors, minimizing risk of regression issues.
 
 == Solution architecture
@@ -614,6 +620,34 @@ finally {
 * First and last line and column numbers of the method code
 <2> Method arguments at their state *before* method execution
 <3> Unmodified original method code
+====
+
+NOTE: *visit* method is *NOT* called on method code and the AST traversing/transformation terminates  at this stage.
+
+===== Constructor transformation
+
+Constructors are transformed in similar way to normal methods, with the below exception:
+
+IMPORTANT: Due to Java platform rules, those Constructors having "super" constructor call should have it as a 1st statement/expression in the code of such Constructors. There are no exceptions possible for this rules and therefore it is impossible to inject any logging/other code before the "super" constructor is being called. +
+Due to this reason, Constructors having "super" call are treated differently in BlackBox: the "super" call is extracted and placed as first statement of transformed constructor code. The arguments of "super" constructor call are being visited (transformed) - and therefore logged, however the "super" call itself is not logged. +
+The code subsequent to the "super" call is transformed using standard <<Method transformation>>.
+
+====
+[source,groovy]
+----
+super(((io.infinite.blackbox.BlackBoxEngine.getInstance().expressionEvaluation('ConstantExpression', '\'bar\'', 15, 20, 11, 11, { java.lang.Object itVariableReplacement14 ->
+    return 'bar'
+}, 'ArgumentListExpression:expressions')) as java.lang.String))
+automaticBlackBox.methodExecutionOpen('Bar', 'io.infinite.blackbox.superconstructor', '<init>', 5, 6, 10, 15, ['foo': foo ])
+try {
+} 
+catch (java.lang.Throwable automaticThrowable) {
+    automaticBlackBox.exception(automaticThrowable)
+    throw automaticThrowable 
+} 
+finally { 
+    automaticBlackBox.executionClose()} 
+----
 ====
 
 NOTE: *visit* method is *NOT* called on method code and the AST traversing/transformation terminates  at this stage.
@@ -856,7 +890,7 @@ NOTE: {outerinner}
 |Outer|
 
 |ConstructorCallExpression|<<Standard Expression transformation>>|* arguments
-|Outer|
+|Outer|Special ConstructorCallExpressions (*isSpecialCall* - e.g. super, this) are excluded from standard transformation into a MethodCallExpression as they do not have a method target. [[issue #3]]
 
 |MethodPointerExpression|<<Standard Expression transformation>>|* expression
 * methodName
