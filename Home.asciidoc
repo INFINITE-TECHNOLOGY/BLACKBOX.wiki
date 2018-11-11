@@ -886,8 +886,8 @@ NOTE: {outerinner}
 |CastExpression|<<Standard Expression transformation>>|* expression
 |Outer|
 
-|ConstructorCallExpression|<<Standard Expression transformation>>|* arguments
-|Outer|Special ConstructorCallExpressions (*isSpecialCall* - e.g. super, this) are excluded from standard transformation into a MethodCallExpression as they do not have a method target. [[issue #3]]
+|ConstructorCallExpression|<<Standard Expression transformation>>*|* arguments
+|Outer|Special ConstructorCallExpressions (*isSpecialCall* - e.g. super, this) are excluded from standard transformation into a MethodCallExpression as they do not have a method target.
 
 |MethodPointerExpression|<<Standard Expression transformation>>|* expression
 * methodName
@@ -944,10 +944,10 @@ NOTE: {outerinner}
 
 
 |VariableExpression
-|<<Standard Expression transformation>>
+|<<Standard Expression transformation>>*
 |No
 |N/A
-|
+|"Super" variable expression are not transformed
 
 |FieldExpression
 |<<Standard Expression transformation>>
