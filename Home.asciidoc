@@ -213,6 +213,21 @@ There are 5 possible values for the "blackBoxLevel" annotation parameter:
 <3> BlackBoxLevel.STATEMENT - enables <<Statement transformation>> in addition to BlackBoxLevel.METHOD
 <4> BlackBoxLevel.EXPRESSION - enables <<Expression transformation>> in addition to BlackBoxLevel.METHOD and BlackBoxLevel.STATEMENT
 
+===== Suppress exceptions
+
+There are scenarios when it is needed to log exception but suppress (ignore) it without re-throwing.
+For example when when using User Scripts or in Thread body methods.
+
+In these scenarios @BlackBox annotation supports parameter "suppressExceptions" that automatically prevents re-throwing of the exception:
+
+[source,groovy]
+----
+    @BlackBox(blackBoxLevel = BlackBoxLevel.EXPRESSION, suppressExceptions = true)
+    void foo() {
+        bar()
+    }
+----
+
 === Compilation stage
 During the compilation phase <<The Solution, BlackBox>> performs transformation of methods and constructors having the @BlackBox annotation.
 As the result Method/Constructor code is modified having the additional logging added, while the method signatures and the actual functionality of the method are preserved.
@@ -587,6 +602,8 @@ try {
 ====
 
 NOTE: *visit* method is *NOT* called on method code and the AST traversing/transformation terminates  at this stage.
+
+NOTE: When @BlackBox annotation parameter <<Suppress exceptions, suppressExceptions>> is enabled, the caught exception is *suppressed* and not re-thrown - therefore the "throw" statement is not included into transformation in this scenario.
 
 ==== Method transformation
 
