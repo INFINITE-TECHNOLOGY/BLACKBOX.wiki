@@ -616,7 +616,7 @@ try {
 
 NOTE: *visit* method is *NOT* called on method code and the AST traversing/transformation terminates  at this stage.
 
-NOTE: When @BlackBox annotation parameter <<Suppress exceptions, suppressExceptions>> is enabled, the caught exception is *suppressed* and not re-thrown - therefore the "throw" statement is not included into transformation in this scenario.
+NOTE: When @BlackBox annotation parameter <<Suppress exceptions, suppressExceptions>> is enabled, the caught exception is *suppressed (ignored)* and not re-thrown - therefore the "throw" statement is not included into transformation in this scenario.
 
 ==== Method transformation
 
