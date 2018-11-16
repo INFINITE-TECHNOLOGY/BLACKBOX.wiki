@@ -222,9 +222,23 @@ In these scenarios @BlackBox annotation supports parameter "suppressExceptions" 
 
 [source,groovy]
 ----
-    @BlackBox(blackBoxLevel = BlackBoxLevel.EXPRESSION, suppressExceptions = true)
+    @BlackBox(blackBoxLevel = BlackBoxLevel.METHOD_ERROR, suppressExceptions = true)
     void foo() {
         bar()
+    }
+----
+
+Above example will be equivalent to:
+
+[source,groovy]
+----
+    @BlackBox(blackBoxLevel = BlackBoxLevel.METHOD_ERROR, suppressExceptions = true)
+    void foo() {
+        try {
+            bar()
+        } catch (Exception e) {
+            log.error(e) //log exception without re-throwing
+        }
     }
 ----
 
