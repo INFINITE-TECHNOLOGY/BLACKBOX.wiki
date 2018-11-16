@@ -232,7 +232,6 @@ Above example will be equivalent to:
 
 [source,groovy]
 ----
-    @BlackBox(blackBoxLevel = BlackBoxLevel.METHOD_ERROR, suppressExceptions = true)
     void foo() {
         try {
             bar()
