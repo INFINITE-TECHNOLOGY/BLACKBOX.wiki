@@ -899,10 +899,10 @@ NOTE: {outerinner}
 |ArgumentListExpression|No transformation|No transformation|Outer|
 
 |DeclarationExpression|<<Declaration Expression transformation>>|* rightExpression
-|Outer|
+|Both|
 
 |BinaryExpression|<<Standard Expression transformation>>|* rightExpression
-* leftExpression (only when operation is *not* "Assignment" ("="))|Outer|
+* leftExpression (only when operation is *not* "Assignment" ("="))|Inner|
 
 |BitwiseNegationExpression|<<Standard Expression transformation>>|* expression
 |Outer|
