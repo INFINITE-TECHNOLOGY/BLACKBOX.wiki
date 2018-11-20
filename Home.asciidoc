@@ -262,12 +262,12 @@ String foo(String bar) {
 String foo(String bar) {
     try {
         return bar
-    } catch (java.lang.Throwable automaticThrowable) {
+    } catch (java.lang.Exception automaticException) {
         io.infinite.blackbox.BlackBoxEngine automaticBlackBox = io.infinite.blackbox.BlackBoxEngine.getInstance()
         automaticBlackBox.methodExecutionOpen('SandBox', 'io.infinite.blackbox', 'foo', 5, 6, 29, 32, ['bar': bar])
-        automaticBlackBox.exception(automaticThrowable)
+        automaticBlackBox.exception(automaticException)
         automaticBlackBox.executionClose()
-        throw automaticThrowable
+        throw automaticException
     }
 }
 ----
@@ -297,9 +297,9 @@ String foo(String bar) {
             return bar
         })
     }
-    catch (java.lang.Throwable automaticThrowable) {
-        automaticBlackBox.exception(automaticThrowable)
-        throw automaticThrowable
+    catch (java.lang.Exception automaticException) {
+        automaticBlackBox.exception(automaticException)
+        throw automaticException
     }
     finally {
         automaticBlackBox.executionClose()
@@ -337,9 +337,9 @@ String foo(String bar) {
             return bar
         })
     }
-    catch (java.lang.Throwable automaticThrowable) {
-        automaticBlackBox.exception(automaticThrowable)
-        throw automaticThrowable
+    catch (java.lang.Exception automaticException) {
+        automaticBlackBox.exception(automaticException)
+        throw automaticException
     }
     finally {
         automaticBlackBox.executionClose()
@@ -375,9 +375,9 @@ String foo(String bar) {
             }, 'ReturnStatement:expression')
         })
     }
-    catch (java.lang.Throwable automaticThrowable) {
-        automaticBlackBox.exception(automaticThrowable)
-        throw automaticThrowable
+    catch (java.lang.Exception automaticException) {
+        automaticBlackBox.exception(automaticException)
+        throw automaticException
     }
     finally {
         automaticBlackBox.executionClose()
@@ -597,12 +597,12 @@ Method Exception handling transformation is performed when <<4 BlackBox levels,B
 ----
 try {
     <original Method Code> # <1>
-} catch (java.lang.Throwable automaticThrowable) {
+} catch (java.lang.Exception automaticException) {
     io.infinite.blackbox.BlackBoxEngine automaticBlackBox = io.infinite.blackbox.BlackBoxEngine.getInstance()
     automaticBlackBox.methodExecutionOpen(<metadata>, <method arguments>) # <2> <3>
-    automaticBlackBox.exception(automaticThrowable)
+    automaticBlackBox.exception(automaticException)
     automaticBlackBox.executionClose()
-    throw automaticThrowable
+    throw automaticException
 }
 ----
 <1> Unmodified original method code
@@ -632,9 +632,9 @@ try {
         <original method code> # <3>
     })
 }
-catch (java.lang.Throwable automaticThrowable) {
-    automaticBlackBox.exception(automaticThrowable)
-    throw automaticThrowable
+catch (java.lang.Exception automaticException) {
+    automaticBlackBox.exception(automaticException)
+    throw automaticException
 }
 finally {
     automaticBlackBox.executionClose()
@@ -668,9 +668,9 @@ super(((io.infinite.blackbox.BlackBoxEngine.getInstance().expressionEvaluation('
 automaticBlackBox.methodExecutionOpen('Bar', 'io.infinite.blackbox.superconstructor', '<init>', 5, 6, 10, 15, ['foo': foo ])
 try {
 } 
-catch (java.lang.Throwable automaticThrowable) {
-    automaticBlackBox.exception(automaticThrowable)
-    throw automaticThrowable 
+catch (java.lang.Exception automaticException) {
+    automaticBlackBox.exception(automaticException)
+    throw automaticException 
 } 
 finally { 
     automaticBlackBox.executionClose()} 
@@ -1290,9 +1290,9 @@ NOTE: "toString()" method is used to serialized objects.
 
 ===== Exception
 
-* Represents Java Throwable object, such as Exception occured during MethodNode execution.
+* Represents Java Exception object, such as Exception occured during MethodNode execution.
 
-NOTE: org.apache.commons.lang3.exception.ExceptionUtils.getStackTrace method is used to serialize the Throwable.
+NOTE: org.apache.commons.lang3.exception.ExceptionUtils.getStackTrace method is used to serialize the Exception.
 
 .Elements
 
@@ -1300,7 +1300,7 @@ NOTE: org.apache.commons.lang3.exception.ExceptionUtils.getStackTrace method is 
 |===
 |Name|Type|Description
 
-|exceptionStackTrace|string|Throwable stacktrace serialized using org.apache.commons.lang3.exception.ExceptionUtils.getStackTrace
+|exceptionStackTrace|string|Exception stacktrace serialized using org.apache.commons.lang3.exception.ExceptionUtils.getStackTrace
 
 |===
 
