@@ -100,7 +100,8 @@ The *"BlackBox" solution helps* to address the key questions:
 .Addressed cases
 ====
 * *What* to log:
-** 4 levels of logging:
+** 5 levels of logging:
+*** Exceptions (without additional data)
 *** Method exceptions (with arguments causing exception)
 *** Method execution (with method arguments, result and exceptions)
 *** Statements execution within the method (all Groovy statements are supported)
@@ -195,7 +196,7 @@ String foo() {
 ----
 To start using <<The Solution, BlackBox>>, add the <@BlackBox annotation as shown above. It is as simple as that!
 
-===== 4 BlackBox levels
+===== 5 BlackBox levels
 Specify explicitly the needed level of logging code injection granularity by providing "blackBoxLevel" parameter to @BlackBox annotation:
 
 [source,groovy]
@@ -208,10 +209,11 @@ String foo() {
 There are 5 possible values for the "blackBoxLevel" annotation parameter:
 
 <0> BlackBoxLevel.NONE - method is unmodified
-<1> BlackBoxLevel.METHOD_ERROR - corresponds to <<Method Exception handling transformation>>
-<2> BlackBoxLevel.METHOD - corresponds to <<Method transformation>>
-<3> BlackBoxLevel.STATEMENT - enables <<Statement transformation>> in addition to BlackBoxLevel.METHOD
-<4> BlackBoxLevel.EXPRESSION - enables <<Expression transformation>> in addition to BlackBoxLevel.METHOD and BlackBoxLevel.STATEMENT
+<1> BlackBoxLevel.ERROR - corresponds to <<Exception handling transformation>>
+<2> BlackBoxLevel.METHOD_ERROR - corresponds to <<Method Exception handling transformation>>
+<3> BlackBoxLevel.METHOD - corresponds to <<Method transformation>>
+<4> BlackBoxLevel.STATEMENT - enables <<Statement transformation>> in addition to BlackBoxLevel.METHOD
+<5> BlackBoxLevel.EXPRESSION - enables <<Expression transformation>> in addition to BlackBoxLevel.METHOD and BlackBoxLevel.STATEMENT
 
 ===== Suppress exceptions
 
@@ -246,6 +248,32 @@ During the compilation phase <<The Solution, BlackBox>> performs transformation 
 As the result Method/Constructor code is modified having the additional logging added, while the method signatures and the actual functionality of the method are preserved.
 
 ==== Method transformation and Log code injection levels
+===== Error
+.*Before:*
+[source,groovy]
+----
+@BlackBox(blackBoxLevel = BlackBoxLevel.ERROR)
+String foo(String bar) {
+    return bar
+}
+----
+
+.*After:*
+[source,groovy,linenums]
+----
+String foo(String bar) {
+    try {
+        return bar
+    } catch (java.lang.Exception automaticException) {
+        io.infinite.blackbox.BlackBoxEngine automaticBlackBox = io.infinite.blackbox.BlackBoxEngine.getInstance()
+        automaticBlackBox.exceptionPlaintext(automaticException)
+        throw automaticException
+    }
+}
+----
+
+Method code is enclosed into Try/Catch statement and in case exception happens during execution of method code - it is logged *as a simple plaintext log entry*. +
+
 ===== Method Error
 .*Before:*
 [source,groovy]
@@ -586,11 +614,38 @@ This principle should guarantee that @BlackBox annotation can be safely added to
 
 === Transformation rules
 BlackBox follows a clearly defined set of code transformation rules. +
-All Groovy AST Statements and Expressions are subject for transformation using these rules, depending on <<4 BlackBox levels,BlackBox level>>. +
+All Groovy AST Statements and Expressions are subject for transformation using these rules, depending on <<5 BlackBox levels,BlackBox level>>. +
+
+==== Exception handling transformation
+
+Exception handling transformation is performed when <<5 BlackBox levels,BlackBox level>> is set to "ERROR".
+
+====
+[source,groovy]
+----
+try {
+    <original Method Code> # <1>
+} catch (java.lang.Exception automaticException) {
+    io.infinite.blackbox.BlackBoxEngine automaticBlackBox = io.infinite.blackbox.BlackBoxEngine.getInstance()
+    automaticBlackBox.exceptionPlaintext(automaticException) <2>
+    throw automaticException
+}
+----
+<1> Unmodified original method code
+<2> Simple Exception logging:
+* Logs only exception stack trace
+* Does not log method arguments or any other data
+* Does not use XML format; uses plaintext format
+====
+
+NOTE: *visit* method is *NOT* called on method code and the AST traversing/transformation terminates  at this stage.
+
+NOTE: When @BlackBox annotation parameter <<Suppress exceptions, suppressExceptions>> is enabled, the caught exception is *suppressed (ignored)* and not re-thrown - therefore the "throw" statement is not included into transformation in this scenario.
+
 
 ==== Method Exception handling transformation
 
-Method Exception handling transformation is performed when <<4 BlackBox levels,BlackBox level>> is set to "METHOD_ERROR".
+Method Exception handling transformation is performed when <<5 BlackBox levels,BlackBox level>> is set to "METHOD_ERROR".
 
 ====
 [source,groovy]
@@ -620,7 +675,7 @@ NOTE: When @BlackBox annotation parameter <<Suppress exceptions, suppressExcepti
 
 ==== Method transformation
 
-Method transformation is performed when <<4 BlackBox levels,BlackBox level>> is set to "METHOD".
+Method transformation is performed when <<5 BlackBox levels,BlackBox level>> is set to "METHOD".
 
 ====
 [source,groovy]
@@ -681,7 +736,7 @@ NOTE: *visit* method is *NOT* called on method code and the AST traversing/trans
 
 ==== Statement transformation
 
-Statement transformations are applied when <<4 BlackBox levels,BlackBox level>> is set to "STATEMENT" and above. +
+Statement transformations are applied when <<5 BlackBox levels,BlackBox level>> is set to "STATEMENT" and above. +
 In addition to "Method" transformation, *visit* method is called on method code and all statements are transformed according to the below rules:
 
 ===== Standard Statement transformation
@@ -818,7 +873,7 @@ NOTE: {outerinner}
 
 ==== Expression transformation
 
-Expression transformations are applied when <<4 BlackBox levels,BlackBox level>> is set to "EXPRESSION".
+Expression transformations are applied when <<5 BlackBox levels,BlackBox level>> is set to "EXPRESSION".
 
 Unless specified differently, any expression undergoes the below default transformation:
 
@@ -1121,7 +1176,7 @@ N/A
 
 * MethodNode XML type corresponds to Groovy MethodNode class.
 * MethodNode XML type corresponds to an invocation of <<User code>> method annotated with <<BlackBox Annotation>>.
-* Method invocation is logged with <<4 BlackBox levels,BlackBox level>> "METHOD" and above.
+* Method invocation is logged with <<5 BlackBox levels,BlackBox level>> "METHOD" and above.
 * Method arguments and result are logged
 * If exception occurs it is also logged for such methods
 
@@ -1160,7 +1215,7 @@ IMPORTANT: above is one of the most important features of BlackBox - ability to 
 
 * Statement XML type corresponds to Groovy Statement class.
 * Statement XML type corresponds to an execution of a statement within a <<User code>> method annotated with <<BlackBox Annotation>>.
-* Statements are logged with <<4 BlackBox levels,BlackBox level>> "STATEMENT" and above.
+* Statements are logged with <<5 BlackBox levels,BlackBox level>> "STATEMENT" and above.
 
 TIP: http://docs.groovy-lang.org/docs/latest/html/api/org/codehaus/groovy/ast/stmt/Statement.html
 
@@ -1186,7 +1241,7 @@ N/A
 
 * Expression XML type corresponds to Groovy Expression class.
 * Expression XML type corresponds to an evaluation or execution of an expression within a <<User code>> method annotated with <<BlackBox Annotation>>.
-* Expressions are logged with <<4 BlackBox levels,BlackBox level>> "EXPRESSION".
+* Expressions are logged with <<5 BlackBox levels,BlackBox level>> "EXPRESSION".
 * Expression evaluation result is logged
 
 TIP: http://docs.groovy-lang.org/docs/latest/html/api/org/codehaus/groovy/ast/expr/Expression.html
