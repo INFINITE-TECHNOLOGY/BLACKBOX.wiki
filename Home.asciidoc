@@ -1311,6 +1311,27 @@ NOTE: org.apache.commons.lang3.exception.ExceptionUtils.getStackTrace method is 
 |Name|Type|Description
 
 |exceptionDateTime|datetime|Datetime when exception was caught.
+|exceptionUid|string|Actual Exception UUID v4, can be referenced by ExceptionReference class
+
+|===
+
+===== ExceptionReference
+
+* Represents a reference to exception that is either previously logged or can possibly be logged in future.
+* Is used both in Debug and Error BlackBox Schemas.
+
+.Elements
+
+N/A
+
+.Atributes
+
+[cols="a,a,a"]
+|===
+|Name|Type|Description
+
+|exceptionUid|string|Exception UUID v4, reference to same field in Exception class
+|isAlreadyLogged|boolean|Shows if referenced Exception class is already logged and can be searched for in the log before this reference - or can be logged in future/already logged after this reference (and also can be searched for)
 
 |===
 
