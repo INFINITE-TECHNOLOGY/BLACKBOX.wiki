@@ -422,13 +422,13 @@ String foo(String bar) {
 The injected/transformed code is taking it's effect during runtime (execution) of user program. +
 The runtime behavior can be controlled by 2 factors:
 
-* BlackBox System Property "blackbox.mode" which can accept the values from *BlackBoxMode* enumeration and define the Operation Mode (see below section):
+* <<BlackBox Externalized Configuration>> Runtime parameter "mode" which can accept the values from *BlackBoxMode* enumeration and define the Operation Mode (see below section):
 ** BlackBoxMode.SEQUENTIAL - corresponds to Real-time sequential Operation mode of BlackBox
 ** BlackBoxMode.EMERGENCY - corresponds to Emergency Operation mode of BlackBox
 
 Sample code snippet to set the property programmatically:
 ----
-System.setProperty("blackbox.mode", BlackBoxMode.SEQUENTIAL.value())
+BlackBoxEngine.blackBoxConfig.runtime.mode = BlackBoxMode.SEQUENTIAL.value()
 ----
 
 * Slf4j->Logback configuration - BlackBox currently uses only Logback via Slf4j as logging engine. Therefore normal Logback configuration methodology will affect the logs produced by BlackBox.
@@ -1390,6 +1390,27 @@ N/A
 
 |===
 
+=== BlackBox Externalized Configuration
+
+BlackBox can be configured using JSON file "BlackBox.json".
+Its JSON structure corresponds to structure of class *io.infinite.blackbox.BlackBoxConfig*.
+
+[source,json]
+----
+{
+  "compile": {
+    "defaultLevel": "EXPRESSION"
+  },
+  "runtime": {
+    "mode": "SEQUENTIAL"
+  }
+}
+----
+
+* For Compile-time configuration, place the BlackBox.json into Project root.
+* For Run-time configuration, place it in the Working directory of the application.
+* If the file is missing or any of the parameters not specified in the files - default values apply.
+
 == Risks
 === Performance
 ==== ThreadLocal usage
@@ -1468,12 +1489,12 @@ String foo() {
 
 === During the runtime
 
-To control <<Operating modes>> of BlackBox during runtime, use Java System property:
+To control <<Operating modes>> of BlackBox during runtime, use <<BlackBox Externalized Configuration>>:
 
 ----
-blackbox.mode=SEQUENTAL
+BlackBoxEngine.blackBoxConfig.runtime.mode = BlackBoxMode.SEQUENTIAL.value()
 ----
 or
 ----
-blackbox.mode=EMERGENCY
+BlackBoxEngine.blackBoxConfig.runtime.mode = BlackBoxMode.EMERGENCY.value()
 ----
