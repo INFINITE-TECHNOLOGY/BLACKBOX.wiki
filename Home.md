@@ -1,7 +1,7 @@
 # Infinite Logging ∞ BlackBox ⬛
 
-> **`Black box`** is a device recording aircraft flight data and parameters.<br/>
-**`@BlackBox`** annotation helps to automatically record the runtime data of Groovy application.
+> **`Black box`** is a hardware device in the airplane that keeps record of flight parameters and flight control system operation signals (such as flaps control).<br/>
+**`BlackBox`** annotation acts as a software Black box for your programs helping to recover data that has caused exceptions in User code.
 
 ## Purpose
 
@@ -74,7 +74,7 @@ The "BlackBox" solution helps to address the key questions:
 * How to structure the log data
   * Log data is automatically structured into text files according to BlackBox format therefore leaving no room for disambiguation when it comes to interpretation of log data.
 * Where to place logging code in the application
-  * Simply add @BlackBox annotation to the method - and the job is done. No need to clutter the actual code with logging lines.
+  * Simply add `@BlackBox` annotation to the method - and the job is done. No need to clutter the actual code with logging lines.
 * How log can be used on Test and Production environments
   * Issue investigation & debugging
   * Performance profiling and optimization
@@ -85,3 +85,38 @@ The "BlackBox" solution helps to address the key questions:
   * Journaling
 * Why spend time writing logging code
   * No more time need to be spent!
+
+## Terminology
+
+### Logging
+
+Logging is a process of saving structured data on a permanent storage with assumption that it may be used in future.
+However it is neither known how and when this data will be used neither it is guaranteed that this data is useful.
+
+### Logging Engine
+
+Logging Engine is a library that provides an API to save log data.
+
+BlackBox is using Slf4j-compatible Logging Engine API.
+
+> ❇ Logging Engine does not define neither the structure itself nor API of structuring the log data.
+Logging Engine defines only structure of log record format (such as adding timestamp and thread infromation), while the input data comes in its final form from outside of the log engine.
+
+Example Logging Engines are:
+* Log4J
+* Logback
+* Others
+
+We recommend to use [Bobbin](https://github.com/INFINITE-TECHNOLOGY/BOBBIN) Slf4j Loggine Engine in projects using BlackBox due to its simplicity and performance.
+
+### User Code
+
+User Code is a Code written by application programmers for business or other purposes.
+
+### Semantic Logging
+
+Semantic-level logging is a technique which helps to trace application execution flow as per code semantic structures such as:
+* Method execution start and end
+* Method arguments and result
+* Statements such as if/else
+* Expressions such as assignment expression
