@@ -34,3 +34,25 @@ Some scenarios when logging is useful include:
 * IOT (I2C, SPI)
 * Automotive communication (Canbus and its implementations)
 
+### The Problem
+
+While at a level of Logging engines (Log4J, JUL, Logback → SLF4J) things are relatively clear, there is a methodological gap in terms of approach and best practices for logging integration into User code as well as its automation.
+
+In short there is no set of rules helping programmers to understand:
+* What to log
+* How to structure the log data
+* When to log
+* Where to place logging code in the application
+* How log can be used on Test and Production environments
+* Why spend time writing logging code
+
+When it comes to automation of logging in Java and Groovy, the things are getting less clear:
+* Groovy provides annotations (@Slf4j, etc) to inject log variable declaration and initialization
+
+That saves just a couple of lines of code.
+But there is no real way to inject the actual logging code into the application.
+Programmers have to manually place lines with logging leading to unwanted results:
+* Cluttering the real code base with logging code
+* Unstructured and cluttered log output
+* Chances of misplacing the logging code and missing important output
+* Increase of development time and costs
