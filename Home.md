@@ -209,6 +209,7 @@ BlackBox is hosted in JCenter via Bintray:
 
 ### Gradle
 
+```
 ...
 repositories {
     jcenter()
@@ -216,6 +217,7 @@ repositories {
 ...
 compile 'io.infinite:blackbox:1.0.8'
 ...
+```
 
 ```groovy
 import io.infinite.blackbox.BlackBox
