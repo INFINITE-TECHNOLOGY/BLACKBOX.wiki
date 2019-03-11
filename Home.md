@@ -201,3 +201,32 @@ Below is the example how the runtime execution is logged by BlackBox:
 2019-02-21 15:54:11:494|error|SELF_TEST_RETRY_OUTPUT_RETRY_SENDER_1_RETRY|io.infinite.pigeon.threads.SenderThread|a64aceed-8e4c-4d4b-8030-0c23bc3b3f0d
 2019-02-21 15:54:11:494|error|SELF_TEST_RETRY_OUTPUT_RETRY_SENDER_1_RETRY|io.infinite.pigeon.threads.SenderThread|METHOD EXCEPTION: run.io.infinite.pigeon.threads.SenderThread(40,5,50,6)
 ```
+
+## Usage
+
+BlackBox is hosted in JCenter via Bintray:
+[ ![Download](https://api.bintray.com/packages/infinite-technology/m2/blackbox/images/download.svg) ](https://bintray.com/infinite-technology/m2/blackbox/_latestVersion)
+
+### Gradle
+
+...
+repositories {
+    jcenter()
+}
+...
+compile 'io.infinite:blackbox:1.0.8'
+...
+
+```groovy
+import io.infinite.blackbox.BlackBox
+import io.infinite.carburetor.CarburetorLevel
+
+@BlackBox(level = CarburetorLevel.EXPRESSION)
+String foobar(String foo) {
+    String bar = "bar"
+    String foobar = foo + bar
+    return foobar
+}
+
+foobar("foo")
+```
