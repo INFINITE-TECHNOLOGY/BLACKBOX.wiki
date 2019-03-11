@@ -73,3 +73,15 @@ The "BlackBox" solution helps to address the key questions:
     * Code snippets
 * How to structure the log data
   * Log data is automatically structured into text files according to BlackBox format therefore leaving no room for disambiguation when it comes to interpretation of log data.
+* Where to place logging code in the application
+  * Simply add @BlackBox annotation to the method - and the job is done. No need to clutter the actual code with logging lines.
+* How log can be used on Test and Production environments
+  * Issue investigation & debugging
+  * Performance profiling and optimization
+  * Statistics
+  * Analytics
+  * Monitoring
+  * Telemetry
+  * Journaling
+* Why spend time writing logging code
+  * No more time need to be spent!
