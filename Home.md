@@ -219,6 +219,8 @@ compile 'io.infinite:blackbox:1.0.8'
 ...
 ```
 
+BlackBox annotation is applicable to Classes, Methods and Constructors:
+
 ```groovy
 import io.infinite.blackbox.BlackBox
 import io.infinite.carburetor.CarburetorLevel
