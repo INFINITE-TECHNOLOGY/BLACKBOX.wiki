@@ -205,6 +205,7 @@ Below is the example how the runtime execution is logged by BlackBox:
 ## Usage
 
 BlackBox is hosted in JCenter via Bintray:
+
 [ ![Download](https://api.bintray.com/packages/infinite-technology/m2/blackbox/images/download.svg) ](https://bintray.com/infinite-technology/m2/blackbox/_latestVersion)
 
 ### Gradle
