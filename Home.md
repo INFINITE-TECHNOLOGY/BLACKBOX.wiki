@@ -100,7 +100,7 @@ Logging Engine is a library that provides an API to save log data.
 BlackBox is using Slf4j-compatible Logging Engine API.
 
 > ❇ Logging Engine does not define neither the structure itself nor API of structuring the log data.
-Logging Engine defines only structure of log record format (such as adding timestamp and thread infromation), while the input data comes in its final form from outside of the log engine.
+Logging Engine defines only structure of log record format (such as adding timestamp and thread information), while the input data comes in its final form from outside of the log engine.
 
 Example Logging Engines are:
 * Log4J
