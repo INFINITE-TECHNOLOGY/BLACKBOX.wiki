@@ -107,7 +107,7 @@ Example Logging Engines are:
 * Logback
 * Others
 
-We recommend to use [Bobbin](https://github.com/INFINITE-TECHNOLOGY/BOBBIN) Slf4j Loggine Engine in projects using BlackBox due to its simplicity and performance.
+We recommend to use [Bobbin](https://github.com/INFINITE-TECHNOLOGY/BOBBIN) Slf4j Logging Engine in projects using BlackBox due to its simplicity and performance.
 
 ### User Code
 
