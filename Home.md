@@ -56,3 +56,20 @@ Programmers have to manually place lines with logging leading to unwanted result
 * Unstructured and cluttered log output
 * Chances of misplacing the logging code and missing important output
 * Increase of development time and costs
+
+### The Solution
+
+As an Open Source community we are taking an initiative to come up with a new Logging solution addressing these limitations and supporting many additional features.
+
+The "BlackBox" solution helps to address the key questions:
+* What to log:
+  * 4 levels of logging:
+    * Method exceptions (with arguments causing exception)
+    * Method execution (with method arguments, result and exceptions)
+    * Statements execution within the method (all Groovy statements are supported)
+    * Expression execution and evaluation (all Groovy expressions are supported) - with the resulting object value and class
+  * Compile-time metadata:
+    * Line numbers
+    * Code snippets
+* How to structure the log data
+  * Log data is automatically structured into text files according to BlackBox format therefore leaving no room for disambiguation when it comes to interpretation of log data.
