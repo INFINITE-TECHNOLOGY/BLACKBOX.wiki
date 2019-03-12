@@ -125,7 +125,7 @@ Semantic-level logging is a technique which helps to trace application execution
 
 `BlackBox` is based on `Carburetor` AST transformation tool.
 
-For comprehensive list of features and technical description please refer to [Carburetor Documentation](https://github.com/INFINITE-TECHNOLOGY/CARBURETOR).
+For comprehensive list of features and technical description please refer to [Carburetor Documentation](https://github.com/INFINITE-TECHNOLOGY/CARBURETOR/wiki).
 
 We are listing only additional features present in `BlackBox`.
 
