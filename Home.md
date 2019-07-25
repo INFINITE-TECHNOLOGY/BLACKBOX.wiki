@@ -1,3 +1,24 @@
+- [Infinite Logging ∞ BlackBox ⬛](#infinite-logging---blackbox--)
+  * [Purpose](#purpose)
+  * [In short](#in-short)
+  * [Introduction](#introduction)
+    + [Foreword](#foreword)
+    + [The Problem](#the-problem)
+    + [The Solution](#the-solution)
+  * [Terminology](#terminology)
+    + [Logging](#logging)
+    + [Logging Engine](#logging-engine)
+    + [User Code](#user-code)
+    + [Semantic Logging](#semantic-logging)
+  * [Features](#features)
+    + [Compilation Stage](#compilation-stage)
+      - [Suppress Exceptions](#suppress-exceptions)
+    + [Runtime](#runtime)
+  * [Usage](#usage)
+    + [Gradle](#gradle)
+
+<small><i><a href='http://ecotrust-canada.github.io/markdown-toc/'>Table of contents generated with markdown-toc</a></i></small>
+
 # Infinite Logging ∞ BlackBox ⬛
 
 > **`Black box`** is a hardware device in the airplane that keeps record of flight parameters and flight control system operation signals (such as flaps control).<br/>
@@ -216,7 +237,7 @@ repositories {
     jcenter()
 }
 ...
-compile 'io.infinite:blackbox:1.0.8'
+compile 'io.infinite:blackbox:1.0.18'
 ...
 ```
 
