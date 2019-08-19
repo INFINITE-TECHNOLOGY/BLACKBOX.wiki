@@ -227,7 +227,7 @@ Below is the example how the runtime execution is logged by BlackBox:
 
 BlackBox is hosted in JCenter via Bintray:
 
-[ ![Download](https://api.bintray.com/packages/infinite-technology/m2/blackbox/images/download.svg) ](https://bintray.com/infinite-technology/m2/blackbox/_latestVersion)
+[ ![Download](https://api.bintray.com/packages/infinite-technology/io.i-t/blackbox/images/download.svg) ](https://bintray.com/infinite-technology/io.i-t/blackbox/_latestVersion)
 
 ### Gradle
 
@@ -237,7 +237,7 @@ repositories {
     jcenter()
 }
 ...
-compile 'io.infinite:blackbox:1.0.18'
+compile 'io.infinite:blackbox:1.0.20'
 ...
 ```
 
