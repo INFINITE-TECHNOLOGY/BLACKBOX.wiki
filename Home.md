@@ -237,7 +237,7 @@ repositories {
     jcenter()
 }
 ...
-compile 'io.infinite:blackbox:1.0.20'
+compile 'io.infinite:blackbox:1.0.21'
 ...
 ```
 
