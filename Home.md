@@ -1,52 +1,25 @@
-- [Infinite Logging ∞ BlackBox ⬛](#infinite-logging---blackbox--)
-  * [Purpose](#purpose)
-  * [In short](#in-short)
-  * [Introduction](#introduction)
-    + [Foreword](#foreword)
-    + [The Problem](#the-problem)
-    + [The Solution](#the-solution)
-  * [Terminology](#terminology)
-    + [Logging](#logging)
-    + [Logging Engine](#logging-engine)
-    + [User Code](#user-code)
-    + [Semantic Logging](#semantic-logging)
-  * [Features](#features)
-    + [Compilation Stage](#compilation-stage)
-      - [Suppress Exceptions](#suppress-exceptions)
-    + [Runtime](#runtime)
-  * [Usage](#usage)
-    + [Gradle](#gradle)
-
-<small><i><a href='http://ecotrust-canada.github.io/markdown-toc/'>Table of contents generated with markdown-toc</a></i></small>
-
-# Infinite Logging ∞ BlackBox ⬛
-
-> **`Black box`** is a hardware device in the airplane that keeps record of flight parameters and flight control system operation signals (such as flaps control).<br/>
-**`BlackBox`** annotation acts as a software Black box for your programs helping to recover data that has caused exceptions in User code.
-
-## Purpose
-
-BlackBox solution automatically generates Groovy Semantic logging code and injects it into User code during the Compilation stage resulting in a possibility to produce and review exhaustive application runtime data in a form of text files - by the means of developing and using a Groovy Annotation.
-
-## In short
-
-BlackBox Annotation automatically injects a lot of logging code into user-defined Groovy methods/constructors without affecting the user program logic.
-
-Granularity of injected code can be defined by the user (programmer) up to:
-* Method Exceptions logging (exception and causing method arguments are logged)
-* Method invocation logging (method arguments and result are logged)
-* Statement-level logging
-* Expression-level logging
+# BlackBox
 
 ## Introduction
+`BlackBox` is a `Groovy` AST transformation that adds logging code into annotated methods.
+
+## In short
+`@BlackBox` Annotation adds logging code into annotated Groovy methods/constructors.
+
+Detalization is controlled using `level` annotation parameter:
+
+- `BlackBoxLevel.METHOD` - to log each method call with its arguments
+- `BlackBoxLevel.ERROR` - only to log unhandled method exceptions (including associated method arguments as well).
+
+## In detail
 
 ### Foreword
 
 Logging is one of the most important parts of modern applications.
 
 Its significance only increases in case of:
-* Financial environments (consider PCI-DSS and sensitive data logging)
-* Cloud environments (consider logging to Logstash)
+* Financial environments (consider `PCI-DSS` and sensitive data logging)
+* Cloud environments (consider logging to `Logstash`)
 * GDPR
 
 Some scenarios when logging is useful include:
@@ -57,7 +30,7 @@ Some scenarios when logging is useful include:
 
 ### The Problem
 
-While at a level of Logging engines (Log4J, JUL, Logback → SLF4J) things are relatively clear, there is a methodological gap in terms of approach and best practices for logging integration into User code as well as its automation.
+Historically there exists a methodological gap in terms of approach and best practices for logging integration into User code as well as its automation.
 
 In short there is no set of rules helping programmers to understand:
 * What to log
@@ -67,35 +40,31 @@ In short there is no set of rules helping programmers to understand:
 * How log can be used on Test and Production environments
 * Why spend time writing logging code
 
-When it comes to automation of logging in Java and Groovy, the things are getting less clear:
-* Groovy provides annotations (@Slf4j, etc) to inject log variable declaration and initialization
+When it comes to automation of logging in Java and Groovy, there are not too many features:
+* `Groovy` provides annotations (`@Slf4j`, etc) to inject log variable declaration and initialization
+* Same applies to `Lombok`
 
 That saves just a couple of lines of code.
 But there is no real way to inject the actual logging code into the application.
 Programmers have to manually place lines with logging leading to unwanted results:
 * Cluttering the real code base with logging code
-* Unstructured and cluttered log output
+* Unstructured and verbose log output
 * Chances of misplacing the logging code and missing important output
 * Increase of development time and costs
 
 ### The Solution
 
-As an Open Source community we are taking an initiative to come up with a new Logging solution addressing these limitations and supporting many additional features.
-
-The "BlackBox" solution helps to address the key questions:
+`BlackBox` helps to address the key questions:
 * What to log:
-  * 4 levels of logging:
+  * 2 levels of injected logging code:
     * Method exceptions (with arguments causing exception)
     * Method execution (with method arguments, result and exceptions)
-    * Statements execution within the method (all Groovy statements are supported)
-    * Expression execution and evaluation (all Groovy expressions are supported) - with the resulting object value and class
   * Compile-time metadata:
-    * Line numbers
-    * Code snippets
+    * Line numbers in debug messages
 * How to structure the log data
-  * Log data is automatically structured into text files according to BlackBox format therefore leaving no room for disambiguation when it comes to interpretation of log data.
+  * Log data is automatically structured into text files according to BlackBox format
 * Where to place logging code in the application
-  * Simply add `@BlackBox` annotation to the method - and the job is done. No need to clutter the actual code with logging lines.
+  * Simply add `@BlackBox` annotation to the method or class - and the job is done. No need to clutter the actual code with logging lines.
 * How log can be used on Test and Production environments
   * Issue investigation & debugging
   * Performance profiling and optimization
@@ -111,44 +80,26 @@ The "BlackBox" solution helps to address the key questions:
 
 ### Logging
 
-Logging is a process of saving structured data on a permanent storage with assumption that it may be used in future.
+`Logging` is a process of saving structured data on a permanent storage with assumption that it may be used in future.
 However it is neither known how and when this data will be used neither it is guaranteed that this data is useful.
 
-### Logging Engine
+### Logger
 
-Logging Engine is a library that provides an API to save log data.
+`Loggers` is a library that provides an API to save log data.
 
-BlackBox is using Slf4j-compatible Logging Engine API.
+`BlackBox` is using `Slf4j` Logger API.
 
-> ❇ Logging Engine does not define neither the structure itself nor API of structuring the log data.
-Logging Engine defines only structure of log record format (such as adding timestamp and thread information), while the input data comes in its final form from outside of the log engine.
+> `Logger` does not define neither the structure itself nor API of structuring the log data.
+`Logger` defines only the output format of log record (such as timestamp, message and thread information), while the input data comes in its final form from outside of the logger.
 
-Example Logging Engines are:
+Example `Loggers` are:
 * Log4J
 * Logback
 * Others
 
-We recommend to use [Bobbin](https://github.com/INFINITE-TECHNOLOGY/BOBBIN) Slf4j Logging Engine in projects using BlackBox due to its simplicity and performance.
-
-### User Code
-
-User Code is a Code written by application programmers for business or other purposes.
-
-### Semantic Logging
-
-Semantic-level logging is a technique which helps to trace application execution flow as per code semantic structures such as:
-* Method execution start and end
-* Method arguments and result
-* Statements such as if/else
-* Expressions such as assignment expression
+> Check out [Bobbin](https://github.com/INFINITE-TECHNOLOGY/BOBBIN) - an `Slf4j` logger great for its simplicity and performance.
 
 ## Features
-
-`BlackBox` is based on `Carburetor` AST transformation tool.
-
-For comprehensive list of features and technical description please refer to [Carburetor Documentation](https://github.com/INFINITE-TECHNOLOGY/CARBURETOR/wiki).
-
-We are listing only additional features present in `BlackBox`.
 
 ### Compilation Stage
 
