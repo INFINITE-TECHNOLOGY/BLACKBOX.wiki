@@ -1,3 +1,23 @@
+- [BlackBox](#blackbox)
+  * [Introduction](#introduction)
+  * [In short](#in-short)
+  * [In detail](#in-detail)
+    + [Foreword](#foreword)
+    + [The Problem](#the-problem)
+    + [The Solution](#the-solution)
+  * [Terminology](#terminology)
+    + [Logging](#logging)
+    + [Logger](#logger)
+  * [Features](#features)
+    + [Code-writing Stage](#code-writing-stage)
+    + [Compilation Stage](#compilation-stage)
+      - [Suppress Exceptions](#suppress-exceptions)
+  * [Usage](#usage)
+    + [Gradle](#gradle)
+
+<small><i><a href='http://ecotrust-canada.github.io/markdown-toc/'>Table of contents generated with markdown-toc</a></i></small>
+
+
 # BlackBox
 
 ## Introduction
